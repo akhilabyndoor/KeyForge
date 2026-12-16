@@ -1,13 +1,132 @@
 <!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8"><title>KeyForge</title></head>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KeyForge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-  <h1>KeyForge</h1>
-  <p id="out">Checking server...</p>
-  <script>
-    fetch('/api/status')
-      .then(r => r.json())
-      .then(d => { document.getElementById('out').textContent = JSON.stringify(d); });
-  </script>
+
+<!-- ============ SCREEN 1: login / create master password ============ -->
+<section id="authScreen" class="center hidden">
+  <div class="card auth-card">
+    <h1>🔑 KeyForge</h1>
+    <p id="authTitle" class="muted"></p>
+    <label>Master password</label>
+    <input type="password" id="authPw" autocomplete="off">
+    <div id="confirmBox" class="hidden">
+      <label>Confirm password</label>
+      <input type="password" id="authPw2" autocomplete="off">
+      <div class="bar"><div id="authBar"></div></div>
+      <small id="authTips" class="muted"></small>
+    </div>
+    <p id="authMsg" class="error"></p>
+    <button id="authBtn" class="primary full"></button>
+  </div>
+</section>
+
+<!-- ============ SCREEN 2: dashboard ============ -->
+<section id="appScreen" class="hidden">
+  <header class="topbar">
+    <strong>🔑 KeyForge</strong>
+    <input type="text" id="search" placeholder="Search website or username...">
+    <select id="catFilter">
+      <option value="">All categories</option>
+      <option>Social</option><option>Banking</option><option>Work</option><option>Other</option>
+    </select>
+    <button id="addBtn" class="primary">+ Add New</button>
+    <button id="genBtn">Generator</button>
+    <button id="setBtn">Settings</button>
+    <button id="lockBtn">Lock</button>
+  </header>
+
+  <main>
+    <div class="cards">
+      <div class="card stat"><span id="sTotal">0</span>Total</div>
+      <div class="card stat"><span id="sWeak">0</span>Weak</div>
+      <div class="card stat"><span id="sReused">0</span>Reused</div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Website</th><th>Username</th><th>Password</th>
+              <th>Category</th><th>Strength</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="muted center-text hidden">No passwords saved yet. Click "+ Add New".</p>
+    </div>
+  </main>
+</section>
+
+<!-- ============ Add / Edit modal ============ -->
+<div id="entryModal" class="overlay hidden">
+  <div class="card modal">
+    <h2 id="entryTitle"></h2>
+    <label>Website</label><input id="eWeb">
+    <label>Username</label><input id="eUser">
+    <label>Password</label>
+    <div class="row">
+      <input type="password" id="ePw" autocomplete="off">
+      <button id="eShow" type="button">Show</button>
+      <button id="eGen" type="button">Generate</button>
+    </div>
+    <div class="bar"><div id="eBar"></div></div>
+    <small id="eTips" class="muted"></small>
+    <label>Category</label>
+    <select id="eCat"><option>Social</option><option>Banking</option><option>Work</option><option>Other</option></select>
+    <p id="eMsg" class="error"></p>
+    <div class="row end">
+      <button id="eCancel">Cancel</button>
+      <button id="eSave" class="primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Generator modal ============ -->
+<div id="genModal" class="overlay hidden">
+  <div class="card modal">
+    <h2>Password generator</h2>
+    <label>Length: <b id="gLenText">16</b></label>
+    <input type="range" id="gLen" min="8" max="32" value="16">
+    <label class="check"><input type="checkbox" id="gUp" checked> Uppercase</label>
+    <label class="check"><input type="checkbox" id="gDig" checked> Digits</label>
+    <label class="check"><input type="checkbox" id="gSym" checked> Symbols</label>
+    <input id="gOut" readonly class="big">
+    <div class="bar"><div id="gBar"></div></div>
+    <p id="gMsg" class="error"></p>
+    <div class="row end">
+      <button id="gClose">Close</button>
+      <button id="gCopy">Copy</button>
+      <button id="gAgain" class="primary">Generate</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Settings modal ============ -->
+<div id="setModal" class="overlay hidden">
+  <div class="card modal">
+    <h2>Settings</h2>
+    <h3>Change master password</h3>
+    <input type="password" id="mOld" placeholder="Current password" autocomplete="off">
+    <input type="password" id="mNew" placeholder="New password" autocomplete="off">
+    <input type="password" id="mNew2" placeholder="Confirm new password" autocomplete="off">
+    <p id="mMsg" class="error"></p>
+    <button id="mSave" class="primary">Change master password</button>
+    <h3>Auto-lock</h3>
+    <select id="lockMin">
+      <option value="1">After 1 minute</option>
+      <option value="5" selected>After 5 minutes</option>
+      <option value="10">After 10 minutes</option>
+    </select>
+    <label class="check"><input type="checkbox" id="darkToggle"> Dark mode</label>
+    <div class="row end"><button id="mClose">Close</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>KeyForge</title></head>
+<body>
+  <h1>KeyForge</h1>
+  <p id="out">Checking server...</p>
+  <script>
+    fetch('/api/status')
+      .then(r => r.json())
+      .then(d => { document.getElementById('out').textContent = JSON.stringify(d); });
+  </script>
+</body>
+</html>
